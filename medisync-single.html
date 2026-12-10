@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MediSync AI | Medicine Supply Intelligence</title>
+  <style>
+/* ---------- Theme colours ---------- */
+:root {
+  --bg: #f6f9fc;
+  --white: #ffffff;
+  --text: #1f2a37;
+  --muted: #6b7a8c;
+  --border: #e3e9f0;
+  --primary: #2f80ed;
+  --primary-soft: #e8f1fe;
+  --green: #1a9b6c;   --green-soft: #e3f6ee;
+  --amber: #c98a0b;   --amber-soft: #fff4d9;
+  --red: #d64545;     --red-soft: #fde8e8;
+  --purple: #7a5af8;  --purple-soft: #efeafe;
+  --radius: 14px;
+  --shadow: 0 2px 10px rgba(31, 42, 55, 0.06);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+/* ---------- Header ---------- */
+.topbar {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 12px;
+  padding: 16px 32px;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-icon {
+  width: 42px; height: 42px; border-radius: 12px;
+  display: grid; place-items: center;
+  background: var(--primary-soft); color: var(--primary);
+  font-size: 28px; font-weight: 700;
+}
+.brand h1 { font-size: 20px; }
+.brand p { font-size: 13px; color: var(--muted); }
+
+.controls { display: flex; gap: 10px; }
+select, .btn {
+  font: inherit; font-size: 14px;
+  padding: 9px 14px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--white);
+  cursor: pointer;
+}
+.btn { font-weight: 600; transition: transform 0.1s, background 0.2s; }
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-ok { background: var(--green-soft); color: var(--green); border-color: transparent; }
+.btn-no { background: var(--red-soft); color: var(--red); border-color: transparent; }
+
+/* ---------- Navigation ---------- */
+.tabs {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; gap: 6px; overflow-x: auto;
+  padding: 10px 32px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--border);
+}
+.tabs a {
+  white-space: nowrap; text-decoration: none;
+  color: var(--muted); font-size: 14px; font-weight: 600;
+  padding: 7px 14px; border-radius: 999px;
+}
+.tabs a:hover { background: var(--primary-soft); color: var(--primary); }
+
+main { max-width: 1150px; margin: 0 auto; padding: 24px 20px 40px; }
+section { scroll-margin-top: 70px; }
+
+/* ---------- KPI cards ---------- */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.kpi { padding: 18px; border-radius: var(--radius); box-shadow: var(--shadow); }
+.kpi .value { font-size: 32px; font-weight: 700; }
+.kpi .label { font-size: 13px; font-weight: 600; opacity: 0.85; }
+.kpi.red { background: var(--red-soft); color: var(--red); }
+.kpi.amber { background: var(--amber-soft); color: var(--amber); }
+.kpi.blue { background: var(--primary-soft); color: var(--primary); }
+.kpi.green { background: var(--green-soft); color: var(--green); }
+
+/* ---------- Panels & tables ---------- */
+.panel {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 22px; margin-bottom: 24px;
+}
+.panel h2 { font-size: 18px; }
+.panel h3 { font-size: 15px; margin: 22px 0 8px; }
+.hint { color: var(--muted); font-size: 13px; margin: 2px 0 14px; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--border); }
+td { padding: 11px 10px; border-bottom: 1px solid #f0f3f7; }
+tbody tr:hover { background: #fafcff; }
+
+.badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.badge.critical, .badge.high { background: var(--red-soft); color: var(--red); }
+.badge.warning, .badge.medium { background: var(--amber-soft); color: var(--amber); }
+.badge.safe, .badge.low { background: var(--green-soft); color: var(--green); }
+
+.meter { width: 90px; height: 7px; background: #edf1f6; border-radius: 99px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 8px; }
+.meter span { display: block; height: 100%; border-radius: 99px; }
+.meter .critical { background: var(--red); }
+.meter .warning { background: #f0b429; }
+.meter .safe { background: var(--green); }
+
+/* ---------- Card grids ---------- */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+.card { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: #fff; }
+.card.expiry { background: var(--amber-soft); border-color: transparent; }
+.card.transfer { background: #fbfdff; border-left: 4px solid var(--primary); }
+.card h4 { font-size: 15px; margin-bottom: 4px; }
+.card p { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.route { font-weight: 600; font-size: 14px; margin: 6px 0; }
+.card .actions { display: flex; gap: 8px; margin-top: 10px; }
+.empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
+
+.log { list-style: none; font-size: 14px; }
+.log li { padding: 8px 12px; margin-bottom: 6px; border-radius: 8px; background: var(--green-soft); color: var(--green); }
+
+/* ---------- Insights ---------- */
+.insight-list { display: grid; gap: 12px; }
+.insight { display: flex; gap: 14px; padding: 14px 16px; border-radius: 12px; background: var(--purple-soft); }
+.insight .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--purple); margin-top: 7px; flex-shrink: 0; }
+.insight p { font-size: 14px; }
+.insight small { color: var(--muted); }
+
+footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px; }
+
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 80px);
+  background: var(--text); color: #fff; padding: 10px 20px; border-radius: 10px;
+  font-size: 14px; opacity: 0; transition: all 0.3s;
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+@media (max-width: 600px) {
+  .topbar, .tabs { padding-left: 16px; padding-right: 16px; }
+}
+
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">+</span>
+      <div>
+        <h1>MediSync AI</h1>
+        <p>Prevent medicine stockouts before they happen</p>
+      </div>
+    </div>
+    <div class="controls">
+      <select id="medicineFilter" aria-label="Filter by medicine"></select>
+      <button id="rerunBtn" class="btn btn-primary">Re-run simulation</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <a href="#overview">Overview</a>
+    <a href="#stockout">Stockout Prediction</a>
+    <a href="#expiry">Expiry</a>
+    <a href="#transfers">Redistribution</a>
+    <a href="#procurement">Procurement</a>
+    <a href="#insights">AI Insights</a>
+  </nav>
+
+  <main>
+    <section id="overview">
+      <div class="kpi-grid" id="kpiGrid"></div>
+    </section>
+
+    <section id="stockout" class="panel">
+      <h2>Predictive Stockout Intelligence</h2>
+      <p class="hint">Days of cover = current stock / average daily consumption.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Medicine</th><th>Facility</th><th>Stock</th><th>Daily use</th><th>Days of cover</th><th>Predicted stockout</th><th>Risk</th></tr>
+          </thead>
+          <tbody id="stockoutBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="expiry" class="panel">
+      <h2>Medicine Expiry Intelligence</h2>
+      <p class="hint">Flags stock that cannot be consumed before it expires.</p>
+      <div class="card-grid" id="expiryGrid"></div>
+    </section>
+
+    <section id="transfers" class="panel">
+      <h2>Smart Resource Redistribution</h2>
+      <p class="hint">Proposals consider surplus, expiry and distance. Authorised personnel approve or reject.</p>
+      <div class="card-grid" id="transferGrid"></div>
+      <h3>Approved transfer log</h3>
+      <ul class="log" id="transferLog"></ul>
+    </section>
+
+    <section id="procurement" class="panel">
+      <h2>Intelligent Procurement Planning</h2>
+      <p class="hint">Order qty = daily demand x (lead time + 30 day buffer) minus network stock.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Medicine</th><th>Network stock</th><th>Daily demand</th><th>Lead time</th><th>Suggested order</th><th>Urgency</th></tr>
+          </thead>
+          <tbody id="procurementBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="insights" class="panel">
+      <h2>AI Decision Intelligence</h2>
+      <p class="hint">Plain-language reasoning for each at-risk facility.</p>
+      <div id="insightList" class="insight-list"></div>
+    </section>
+  </main>
+
+  <footer>All data shown is simulated for demonstration. No real patient or inventory data is used.</footer>
+  <div id="toast" class="toast"></div>
+
+  <script>
+// =====================================================
+// MediSync AI - medicine supply intelligence (frontend demo)
+// All data below is simulated.
+// =====================================================
+
+// ---------- Settings you can tweak ----------
+const BUFFER_DAYS = 14;      // how many days of stock a facility should hold
+const MAX_TRANSFER_KM = 60;  // transport constraint
+const MIN_SHELF_LIFE = 10;   // don't send stock that expires within these days
+const RISK_DAYS = 7;         // below this many days we propose a transfer
+
+// ---------- Simulated master data ----------
+const medicines = [
+  { id: "X", name: "Amoxicillin 500mg", leadTime: 5 },
+  { id: "Y", name: "Insulin Glargine", leadTime: 7 },
+  { id: "Z", name: "Metformin 500mg", leadTime: 4 },
+];
+
+const facilities = [
+  { id: "A", name: "Civil Hospital" },
+  { id: "B", name: "Rural CHC" },
+  { id: "C", name: "District Hospital" },
+  { id: "D", name: "Urban PHC" },
+];
+
+// distance between facilities in km (key is the two ids in alphabetical order)
+const distanceTable = { AB: 18, AC: 35, AD: 12, BC: 22, BD: 30, CD: 48 };
+
+// med = medicine id, fac = facility id, expiryDays = days left on current batch
+const baseInventory = [
+  { med: "X", fac: "A", stock: 5,   dailyUse: 1.25, expiryDays: 200 },
+  { med: "X", fac: "B", stock: 100, dailyUse: 2,    expiryDays: 30 },
+  { med: "X", fac: "C", stock: 20,  dailyUse: 2,    expiryDays: 150 },
+  { med: "X", fac: "D", stock: 40,  dailyUse: 3,    expiryDays: 120 },
+  { med: "Y", fac: "A", stock: 80,  dailyUse: 3,    expiryDays: 90 },
+  { med: "Y", fac: "B", stock: 10,  dailyUse: 2,    expiryDays: 100 },
+  { med: "Y", fac: "C", stock: 15,  dailyUse: 1.5,  expiryDays: 80 },
+  { med: "Y", fac: "D", stock: 25,  dailyUse: 1,    expiryDays: 60 },
+  { med: "Z", fac: "A", stock: 20,  dailyUse: 4,    expiryDays: 150 },
+  { med: "Z", fac: "B", stock: 15,  dailyUse: 1,    expiryDays: 140 },
+  { med: "Z", fac: "C", stock: 120, dailyUse: 3,    expiryDays: 25 },
+  { med: "Z", fac: "D", stock: 60,  dailyUse: 4,    expiryDays: 110 },
+];
+
+// ---------- App state ----------
+let inventory = JSON.parse(JSON.stringify(baseInventory));
+let approvedLog = [];
+let rejectedIds = new Set();
+let selectedMedicine = "all";
+
+// ---------- Small helpers ----------
+const $ = (id) => document.getElementById(id);
+const medName = (id) => medicines.find((m) => m.id === id).name;
+const facName = (id) => facilities.find((f) => f.id === id).name;
+const distance = (a, b) => distanceTable[[a, b].sort().join("")];
+
+function addDays(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + Math.floor(days));
+  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+}
+
+function showToast(message) {
+  const toast = $("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 2200);
+}
+
+// =====================================================
+// Core analysis: turns raw inventory into decisions
+// =====================================================
+function analyse() {
+  // 1. Stockout prediction + expiry check for every row
+  const rows = inventory.map((item) => {
+    const cover = item.stock / item.dailyUse;
+    let status = "safe";
+    if (cover < 5) status = "critical";
+    else if (cover < 10) status = "warning";
+
+    // units that will still be left when the batch expires
+    const wastage = Math.max(0, Math.round(item.stock - item.dailyUse * item.expiryDays));
+    return { ...item, cover, status, wastage };
+  });
+
+  // 2. Redistribution: match shortages with facilities that have spare stock
+  const donors = rows.map((r) => ({
+    ...r,
+    spare: Math.floor(r.stock - r.dailyUse * BUFFER_DAYS),
+  }));
+
+  const transfers = [];
+  rows.filter((r) => r.cover < RISK_DAYS).forEach((needy) => {
+    let needed = Math.ceil(needy.dailyUse * BUFFER_DAYS - needy.stock);
+
+    const options = donors
+      .filter((d) =>
+        d.med === needy.med && d.fac !== needy.fac &&
+        d.spare > 0 && d.expiryDays > MIN_SHELF_LIFE &&
+        distance(d.fac, needy.fac) <= MAX_TRANSFER_KM)
+      // prefer donors whose stock would otherwise expire, then the nearest one
+      .sort((a, b) =>
+        (b.wastage > 0) - (a.wastage > 0) ||
+        distance(a.fac, needy.fac) - distance(b.fac, needy.fac));
+
+    options.forEach((donor) => {
+      if (needed <= 0) return;
+      const qty = Math.min(needed, donor.spare);
+      donor.spare -= qty;
+      needed -= qty;
+      transfers.push({
+        id: `${needy.med}-${donor.fac}-${needy.fac}`,
+        med: needy.med, from: donor.fac, to: needy.fac, qty,
+        km: distance(donor.fac, needy.fac),
+        saveWaste: donor.wastage > 0,
+        donorExpiry: donor.expiryDays,
+        receiverCover: needy.cover,
+      });
+    });
+  });
+
+  // 3. Procurement: network level demand vs stock
+  const orders = medicines.map((m) => {
+    const list = rows.filter((r) => r.med === m.id);
+    const demand = list.reduce((sum, r) => sum + r.dailyUse, 0);
+    const stock = list.reduce((sum, r) => sum + r.stock, 0);
+    const suggested = Math.ceil(demand * (m.leadTime + 30) - stock);
+    const cover = stock / demand;
+    let urgency = "low";
+    if (cover < m.leadTime + 7) urgency = "high";
+    else if (cover < m.leadTime + 20) urgency = "medium";
+    return { med: m.id, leadTime: m.leadTime, demand, stock, suggested, urgency };
+  });
+
+  return { rows, transfers, orders };
+}
+
+// =====================================================
+// Rendering
+// =====================================================
+function render() {
+  const { rows, transfers, orders } = analyse();
+  const visible = (item) => selectedMedicine === "all" || item.med === selectedMedicine;
+  const shownTransfers = transfers.filter((t) => visible(t) && !rejectedIds.has(t.id));
+
+  renderKpis(rows, transfers);
+  renderStockout(rows.filter(visible));
+  renderExpiry(rows.filter((r) => visible(r) && r.wastage > 0));
+  renderTransfers(shownTransfers);
+  renderProcurement(orders.filter((o) => visible(o) && o.suggested > 0));
+  renderInsights(rows.filter((r) => visible(r) && r.status !== "safe"), transfers);
+  renderLog();
+}
+
+function renderKpis(rows, transfers) {
+  const atRisk = rows.filter((r) => r.status !== "safe").length;
+  const wasteUnits = rows.reduce((sum, r) => sum + r.wastage, 0);
+  $("kpiGrid").innerHTML = `
+    <div class="kpi red"><div class="value">${atRisk}</div><div class="label">Facility-medicine pairs at risk</div></div>
+    <div class="kpi amber"><div class="value">${wasteUnits}</div><div class="label">Units likely to expire unused</div></div>
+    <div class="kpi blue"><div class="value">${transfers.length}</div><div class="label">Transfers proposed</div></div>
+    <div class="kpi green"><div class="value">${approvedLog.length}</div><div class="label">Transfers approved</div></div>`;
+}
+
+function renderStockout(rows) {
+  // show the most urgent rows first
+  const sorted = [...rows].sort((a, b) => a.cover - b.cover);
+  $("stockoutBody").innerHTML = sorted.map((r) => {
+    const width = Math.min(100, (r.cover / 30) * 100);
+    return `<tr>
+      <td>${medName(r.med)}</td>
+      <td>${facName(r.fac)}</td>
+      <td>${r.stock}</td>
+      <td>${r.dailyUse.toFixed(1)}/day</td>
+      <td>${r.cover.toFixed(1)} days <span class="meter"><span class="${r.status}" style="width:${width}%"></span></span></td>
+      <td>${addDays(r.cover)}</td>
+      <td><span class="badge ${r.status}">${r.status}</span></td>
+    </tr>`;
+  }).join("");
+}
+
+function renderExpiry(rows) {
+  if (!rows.length) {
+    $("expiryGrid").innerHTML = `<p class="empty">No expiry wastage expected for this selection.</p>`;
+    return;
+  }
+  $("expiryGrid").innerHTML = rows.map((r) => `
+    <div class="card expiry">
+      <h4>${medName(r.med)}</h4>
+      <p>${facName(r.fac)}</p>
+      <p><strong>${r.wastage} units</strong> will remain when the batch expires in ${r.expiryDays} days.</p>
+      <p>Action: move surplus to a busier facility or use it first (FEFO).</p>
+    </div>`).join("");
+}
+
+function renderTransfers(list) {
+  if (!list.length) {
+    $("transferGrid").innerHTML = `<p class="empty">No transfers needed right now.</p>`;
+    return;
+  }
+  $("transferGrid").innerHTML = list.map((t) => `
+    <div class="card transfer">
+      <h4>${medName(t.med)}</h4>
+      <div class="route">${facName(t.from)} &rarr; ${facName(t.to)}</div>
+      <p>Move <strong>${t.qty} units</strong> | ${t.km} km</p>
+      <p>${t.saveWaste ? "Also reduces expiry wastage at the donor." : "Nearest facility with safe surplus."}</p>
+      <div class="actions">
+        <button class="btn btn-ok" data-approve="${t.id}">Approve</button>
+        <button class="btn btn-no" data-reject="${t.id}">Reject</button>
+      </div>
+    </div>`).join("");
+}
+
+function renderProcurement(orders) {
+  if (!orders.length) {
+    $("procurementBody").innerHTML = `<tr><td colspan="6" class="empty">Stock is enough for this selection.</td></tr>`;
+    return;
+  }
+  $("procurementBody").innerHTML = orders.map((o) => `
+    <tr>
+      <td>${medName(o.med)}</td>
+      <td>${o.stock}</td>
+      <td>${o.demand.toFixed(1)}/day</td>
+      <td>${o.leadTime} days</td>
+      <td><strong>${o.suggested} units</strong></td>
+      <td><span class="badge ${o.urgency}">${o.urgency}</span></td>
+    </tr>`).join("");
+}
+
+// Builds a plain-English explanation for every risky row
+function renderInsights(riskyRows, transfers) {
+  if (!riskyRows.length) {
+    $("insightList").innerHTML = `<p class="empty">All facilities look healthy.</p>`;
+    return;
+  }
+  $("insightList").innerHTML = riskyRows.map((r) => {
+    const fix = transfers.find((t) => t.med === r.med && t.to === r.fac);
+    const action = fix
+      ? `Suggested action: ${fix.qty} units from ${facName(fix.from)} (${fix.km} km away).`
+      : "Suggested action: raise an urgent purchase order, no nearby surplus found.";
+    // a rough confidence score: more consumption = steadier pattern
+    const confidence = Math.min(96, 78 + Math.round(r.dailyUse * 3));
+    return `<div class="insight"><span class="dot"></span><div>
+      <p><strong>${facName(r.fac)}</strong> may run out of ${medName(r.med)} around ${addDays(r.cover)}
+      because it uses ${r.dailyUse.toFixed(1)} units a day against ${r.stock} in stock.</p>
+      <p>${action}</p>
+      <small>Model confidence: ${confidence}%</small>
+    </div></div>`;
+  }).join("");
+}
+
+function renderLog() {
+  $("transferLog").innerHTML = approvedLog.length
+    ? approvedLog.map((l) => `<li>${l}</li>`).join("")
+    : `<li style="background:#f3f6fa;color:#6b7a8c">No transfers approved yet.</li>`;
+}
+
+// =====================================================
+// User actions
+// =====================================================
+function approveTransfer(id) {
+  const t = analyse().transfers.find((x) => x.id === id);
+  if (!t) return;
+  // actually move the stock so the whole dashboard updates
+  inventory.find((i) => i.med === t.med && i.fac === t.from).stock -= t.qty;
+  inventory.find((i) => i.med === t.med && i.fac === t.to).stock += t.qty;
+  approvedLog.push(`${t.qty} units of ${medName(t.med)}: ${facName(t.from)} to ${facName(t.to)}`);
+  showToast("Transfer approved, stock updated");
+  render();
+}
+
+function rerunSimulation() {
+  // vary daily consumption by -15% to +20% to mimic new data
+  inventory = baseInventory.map((item) => ({
+    ...item,
+    dailyUse: +(item.dailyUse * (0.85 + Math.random() * 0.35)).toFixed(2),
+  }));
+  approvedLog = [];
+  rejectedIds.clear();
+  showToast("Simulation refreshed with new consumption data");
+  render();
+}
+
+// ---------- Event wiring ----------
+$("transferGrid").addEventListener("click", (e) => {
+  if (e.target.dataset.approve) approveTransfer(e.target.dataset.approve);
+  if (e.target.dataset.reject) {
+    rejectedIds.add(e.target.dataset.reject);
+    showToast("Transfer rejected");
+    render();
+  }
+});
+
+$("rerunBtn").addEventListener("click", rerunSimulation);
+$("medicineFilter").addEventListener("change", (e) => {
+  selectedMedicine = e.target.value;
+  render();
+});
+
+// ---------- Start ----------
+$("medicineFilter").innerHTML =
+  `<option value="all">All medicines</option>` +
+  medicines.map((m) => `<option value="${m.id}">${m.name}</option>`).join("");
+render();
+
+  </script>
+</body>
+</html>
