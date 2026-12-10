@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MediSync AI | Medicine Supply Intelligence</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">+</span>
+      <div>
+        <h1>MediSync AI</h1>
+        <p>Prevent medicine stockouts before they happen</p>
+      </div>
+    </div>
+    <div class="controls">
+      <select id="medicineFilter" aria-label="Filter by medicine"></select>
+      <button id="rerunBtn" class="btn btn-primary">Re-run simulation</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <a href="#overview">Overview</a>
+    <a href="#stockout">Stockout Prediction</a>
+    <a href="#expiry">Expiry</a>
+    <a href="#transfers">Redistribution</a>
+    <a href="#procurement">Procurement</a>
+    <a href="#insights">AI Insights</a>
+  </nav>
+
+  <main>
+    <section id="overview">
+      <div class="kpi-grid" id="kpiGrid"></div>
+    </section>
+
+    <section id="stockout" class="panel">
+      <h2>Predictive Stockout Intelligence</h2>
+      <p class="hint">Days of cover = current stock / average daily consumption.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Medicine</th><th>Facility</th><th>Stock</th><th>Daily use</th><th>Days of cover</th><th>Predicted stockout</th><th>Risk</th></tr>
+          </thead>
+          <tbody id="stockoutBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="expiry" class="panel">
+      <h2>Medicine Expiry Intelligence</h2>
+      <p class="hint">Flags stock that cannot be consumed before it expires.</p>
+      <div class="card-grid" id="expiryGrid"></div>
+    </section>
+
+    <section id="transfers" class="panel">
+      <h2>Smart Resource Redistribution</h2>
+      <p class="hint">Proposals consider surplus, expiry and distance. Authorised personnel approve or reject.</p>
+      <div class="card-grid" id="transferGrid"></div>
+      <h3>Approved transfer log</h3>
+      <ul class="log" id="transferLog"></ul>
+    </section>
+
+    <section id="procurement" class="panel">
+      <h2>Intelligent Procurement Planning</h2>
+      <p class="hint">Order qty = daily demand x (lead time + 30 day buffer) minus network stock.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Medicine</th><th>Network stock</th><th>Daily demand</th><th>Lead time</th><th>Suggested order</th><th>Urgency</th></tr>
+          </thead>
+          <tbody id="procurementBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="insights" class="panel">
+      <h2>AI Decision Intelligence</h2>
+      <p class="hint">Plain-language reasoning for each at-risk facility.</p>
+      <div id="insightList" class="insight-list"></div>
+    </section>
+  </main>
+
+  <footer>All data shown is simulated for demonstration. No real patient or inventory data is used.</footer>
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
